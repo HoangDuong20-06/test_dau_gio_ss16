@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Ví Căn Tin</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; background-color: #f4f7f6; }
+        .main-wrapper { display: flex; gap: 30px; justify-content: center; }
+
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 350px; }
+
+        .list-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); min-width: 400px; }
+
+        h2 { color: #2c3e50; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #2980b9; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; color: #666; }
+        .balance-cell { font-weight: bold; color: #27ae60; }
+
+        .message { margin-top: 15px; padding: 10px; border-radius: 6px; font-size: 14px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="card">
+        <h2>Chuyển Tiền</h2>
+        <form action="/wallet/transfer" method="post">
+            <input type="number" name="from" required placeholder="ID Ví gửi (Ví dụ: 1)">
+            <input type="number" name="to" required placeholder="ID Ví nhận (Ví dụ: 2)">
+            <input type="number" step="0.01" name="amount" required placeholder="Số tiền cần chuyển">
+            <button type="submit">Thực Hiện Giao Dịch</button>
+        </form>
+        <div th:if="${msg}" th:class="${'message ' + (status == 'success' ? 'success' : 'error')}" th:text="${msg}"></div>
+    </div>
+    <div class="list-card">
+        <h2>Danh Sách Ví</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID Ví</th>
+                <th>Số Dư Hiện Tại</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="w : ${wallets}">
+                <td th:text="${w.id}">1</td>
+                <td class="balance-cell" th:text="${#numbers.formatDecimal(w.balance, 0, 'COMMA', 0, 'POINT') + ' VNĐ'}">100,000 VNĐ</td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(wallets)}" style="text-align: center; color: #999;">Chưa có dữ liệu ví trong DB.</p>
+    </div>
+</div>
+
+</body>
+</html>
